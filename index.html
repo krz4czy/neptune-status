@@ -13,6 +13,10 @@
   --bg:#0a0d12; --card:rgba(18,23,31,.78); --card2:rgba(26,32,43,.85); --line:rgba(255,255,255,.08);
   --txt:#e9eef5; --mut:#8b96a8; --hot:#ff7a1a; --hot2:#ffb347; --cy:#20d3ff; --ok:#3ee08f; --warn:#ffd23f; --err:#ff4d5e;
   --acc:var(--cy); --r:18px;
+  --sat:env(safe-area-inset-top, 0px);
+  --sab:env(safe-area-inset-bottom, 0px);
+  --sal:env(safe-area-inset-left, 0px);
+  --sar:env(safe-area-inset-right, 0px);
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -36,7 +40,7 @@ button,input{font:inherit;color:inherit}
 @keyframes slowspin{to{transform:rotate(360deg)}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none;display:none}
 /* ---------- header ---------- */
-.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:14px 18px 6px}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:calc(var(--sat) + 14px) calc(var(--sar) + 18px) 6px calc(var(--sal) + 18px)}
 .brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .brand-logo{width:42px;height:42px;flex:none}
 .brand-logo .rot{transform-origin:21px 21px;animation:spin 6s linear infinite}
@@ -52,9 +56,9 @@ button,input{font:inherit;color:inherit}
 .icon-btn svg{width:22px;height:22px}
 .icon-btn:hover svg{animation:spin 2s linear infinite}
 /* ---------- layout ---------- */
-.wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;padding:10px 18px 24px;max-width:1700px;margin:0 auto}
+.wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;padding:10px calc(var(--sar) + 18px) calc(var(--sab) + 24px) calc(var(--sal) + 18px);max-width:1700px;margin:0 auto}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);padding:8px 10px 20px;gap:12px}.col{gap:12px}.top{padding:10px 12px 4px}}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);padding:8px calc(var(--sar) + 12px) calc(var(--sab) + 20px) calc(var(--sal) + 12px);gap:12px}.col{gap:12px}.top{padding:calc(var(--sat) + 12px) calc(var(--sar) + 12px) 4px calc(var(--sal) + 12px)}}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);animation:cardin .6s cubic-bezier(.2,.8,.2,1) both}
 .card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
@@ -218,7 +222,7 @@ button,input{font:inherit;color:inherit}
 .cool{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
 .cool i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),var(--cy));transition:width 1s}
 /* ---------- dialogs ---------- */
-dialog{background:#121821;color:var(--txt);border:1px solid rgba(32,211,255,.35);border-radius:18px;padding:20px;max-width:min(460px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog{background:#121821;color:var(--txt);border:1px solid rgba(32,211,255,.35);border-radius:18px;padding:20px;max-width:min(460px, calc(92vw - var(--sal) - var(--sar)));margin:max(16px, calc(var(--sat) + 16px)) auto max(16px, calc(var(--sab) + 16px));box-shadow:0 30px 80px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(3,6,10,.65);backdrop-filter:blur(3px)}
 dialog h3{margin:0 0 12px;font-size:18px}
 dialog label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
@@ -226,7 +230,7 @@ dialog input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 dialog .hint{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.45}
 dialog .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--txt)}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;transition:.35s;z-index:60;background:#1a2230;border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 22px);transform:translateX(-50%) translateY(30px);opacity:0;transition:.35s;z-index:60;background:#1a2230;border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:min(90vw, calc(100vw - var(--sal) - var(--sar) - 24px))}
 #toast.on{transform:translateX(-50%);opacity:1}
 /* ---------- reduced motion / eco ---------- */
 .rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
@@ -236,6 +240,56 @@ dialog .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14
 /* idle/offline: compact hero (no empty stats) */
 .st-idle .stats,.st-offline .stats,.st-idle .barwrap,.st-offline .barwrap{display:none}
 .st-idle .tower,.st-offline .tower{display:none}
+
+/* ---------- connect gate ---------- */
+.gate{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 22px) calc(var(--sar) + 16px) calc(var(--sab) + 22px) calc(var(--sal) + 16px);overflow:auto}
+.gate[hidden]{display:none!important}
+body.gated .top,body.gated main{visibility:hidden;pointer-events:none}
+.gate-inner{position:relative;width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 26px 24px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);animation:cardin .7s cubic-bezier(.2,.8,.2,1) both}
+.gate-inner::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(32,211,255,.55),transparent 40%,rgba(255,122,26,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.gate-visual{height:118px;margin:-4px 0 10px;display:grid;place-items:center}
+.gate-visual svg{width:min(280px,100%);height:118px;overflow:visible}
+.gate-visual .noz{transform-box:fill-box;transform-origin:center;animation:gnozzle 3.2s ease-in-out infinite}
+.gate-visual .fil{stroke-dasharray:8 10;animation:gfil 1.1s linear infinite}
+.gate-visual .bead{animation:gbead 3.2s ease-in-out infinite}
+.gate-visual .layer{transform-origin:140px 88px;animation:glayer 3.2s ease-in-out infinite}
+@keyframes gnozzle{0%,100%{transform:translateX(-52px)}50%{transform:translateX(52px)}}
+@keyframes gfil{to{stroke-dashoffset:-18}}
+@keyframes gbead{0%,100%{transform:translateX(-52px);opacity:.2}20%,80%{opacity:1}50%{transform:translateX(52px)}}
+@keyframes glayer{0%,15%{transform:scaleX(.08);opacity:.3}50%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:.85}}
+.gate h1{margin:0 0 6px;font-size:28px;letter-spacing:-.4px;background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate-lead{margin:0 0 18px;color:var(--mut);font-size:14.5px;line-height:1.45}
+.gate-lead span{color:#c5cedb}
+.gate label{display:block;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);font-weight:700;margin-bottom:8px}
+.gate-row{display:flex;gap:8px;align-items:stretch}
+.gate-row input{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0b1016;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.gate-row input:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 3px rgba(32,211,255,.18)}
+.gate-row .btn{padding:13px 20px;font-size:16px;border-radius:12px}
+.gate-row .btn.busy{opacity:.7;pointer-events:none}
+.gate-err{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,77,94,.12);border:1px solid rgba(255,77,94,.4);color:#ffd0d5;font-size:14px;line-height:1.45}
+.gate-err[hidden]{display:none!important}
+.gate-https{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.35);font-size:13.5px;line-height:1.5;color:#e8eef6}
+.gate-https[hidden]{display:none!important}
+.gate-https h4{margin:0 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--hot2)}
+.gate-https p{margin:0 0 8px}
+.gate-https p:last-child{margin:0}
+.gate-https code,.gate-cors code{font-size:12.5px;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px}
+.gate-https ol{margin:6px 0 8px;padding-left:20px}
+.gate-https li{margin:3px 0}
+.gate-cors{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(0,0,0,.2);font-size:13.5px;color:var(--mut)}
+.gate-cors summary{cursor:pointer;color:var(--txt);font-weight:700;list-style:none}
+.gate-cors summary::-webkit-details-marker{display:none}
+.gate-cors summary::before{content:"▸ ";color:var(--cy)}
+.gate-cors[open] summary::before{content:"▾ "}
+.gate-cors pre{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:#0b1016;color:#d6e7f3;overflow:auto;font-size:12px;line-height:1.45}
+#setHostLine{font-size:14px;color:var(--mut);margin:0 0 12px}
+#setHostLine b{color:var(--txt)}
+#btnChangePrinter{margin-bottom:8px}
+.eco .gate-visual .noz,.eco .gate-visual .fil,.eco .gate-visual .bead,.eco .gate-visual .layer{animation:none}
+.rm .gate-inner{animation:none}
+@media (max-width:560px){.gate-row{flex-direction:column}.gate-row .btn{justify-content:center}.gate h1{font-size:24px}.gate-inner{padding:22px 16px 18px}}
 </style>
 </head>
 <body class="st-offline">
@@ -250,6 +304,55 @@ dialog .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14
 </div>
 <canvas id="confetti"></canvas>
 
+
+<div id="gate" class="gate" hidden>
+  <div class="gate-inner">
+    <div class="gate-visual" aria-hidden="true">
+      <svg viewBox="0 0 280 118">
+        <defs>
+          <linearGradient id="gfilg" x1="0" x2="1"><stop offset="0" stop-color="#20d3ff"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+          <linearGradient id="ghot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+        </defs>
+        <rect x="28" y="86" width="224" height="14" rx="3" fill="#1a222c" stroke="rgba(32,211,255,.35)"/>
+        <g class="layer"><rect x="70" y="80" width="140" height="6" rx="2" fill="url(#gfilg)" opacity=".9"/></g>
+        <g class="noz">
+          <rect x="126" y="8" width="28" height="8" rx="1" fill="#5d6876"/>
+          <rect x="130" y="16" width="20" height="10" fill="#8b96a8"/>
+          <rect x="122" y="26" width="36" height="16" rx="3" fill="url(#ghot)"/>
+          <rect x="126" y="30" width="10" height="3" rx="1" fill="rgba(255,255,255,.35)"/>
+          <path d="M132 42h16l-3 10h-10z" fill="#d6b26e"/>
+        </g>
+        <g class="bead" fill="#ffb347"><circle cx="140" cy="58" r="3.2"><animate attributeName="cy" values="56;72;80" keyTimes="0;0.7;1" dur="3.2s" repeatCount="indefinite"/></circle></g>
+        <path class="fil" d="M30 20 Q80 4 140 20 T250 20" fill="none" stroke="#ff7a1a" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>Połącz z drukarką</h1>
+    <p class="gate-lead">Wpisz adres IP z ekranu drukarki <span>(Ustawienia → Sieć)</span>. Możesz dodać port, np. 192.168.1.50:7125.</p>
+    <form id="gateForm" autocomplete="off">
+      <label for="gateHost">Adres IP</label>
+      <div class="gate-row">
+        <input id="gateHost" name="host" type="text" inputmode="url" placeholder="np. 192.168.1.50" spellcheck="false" autocapitalize="off" autocorrect="off">
+        <button type="submit" class="btn pri" id="btnConnect">Połącz</button>
+      </div>
+    </form>
+    <div class="gate-err" id="gateErr" hidden></div>
+    <div class="gate-https" id="httpsHelp" hidden>
+      <h4>Strona jest na HTTPS</h4>
+      <p>Przeglądarka blokuje połączenie ze strony https:// (na przykład GitHub Pages) do drukarki po zwykłym <code>http://</code>. To tzw. mixed content.</p>
+      <p><b>Najpewniejszy sposób:</b> otwórz panel bezpośrednio z drukarki: <code>http://IP-DRUKARKI/status.html</code>. Wtedy nic nie trzeba odblokowywać.</p>
+      <p><b>Chrome na komputerze:</b> ikona po lewej stronie adresu → Ustawienia witryny → <b>Niezabezpieczone treści</b> → <b>Zezwól</b> dla <code>krz4czy.github.io</code>, potem odśwież. Jeśli Chrome zapyta o dostęp do sieci lokalnej, zezwól.</p>
+      <p><b>Chrome na Androidzie</b> zwykle nie ma tego przełącznika. W nowszym Chrome (od wersji 154, wrzesień 2026) może pojawić się pytanie o sieć lokalną — jeśli nie, użyj strony z drukarki.</p>
+      <p><b>Safari na iPhonie i iPadzie</b> blokuje to na stałe, bez ustawienia. Otwórz <code>http://IP-DRUKARKI/status.html</code>.</p>
+    </div>
+    <details class="gate-cors" id="gateCors">
+      <summary>Korzystasz z GitHub Pages? Dopisz CORS w Moonrakerze</summary>
+      <p>We Fluidd otwórz <b>{…} Konfiguracja</b>, plik <code>moonraker.conf</code>. W sekcji <code>[authorization]</code> dopisz (albo dodaj samą linijkę pod istniejącym <code>cors_domains:</code>) i zrestartuj Moonraker:</p>
+      <pre>[authorization]
+cors_domains:
+    https://krz4czy.github.io</pre>
+    </details>
+  </div>
+</div>
 <header class="top">
   <div class="brand">
     <svg class="brand-logo" viewBox="0 0 42 42"><defs><linearGradient id="lg1" x1="0" x2="1"><stop offset="0" stop-color="#20d3ff"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs>
@@ -348,11 +451,10 @@ dialog .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14
 
 <dialog id="dlgSettings">
   <h3>Ustawienia</h3>
-  <label for="inHost">Adres drukarki (IP z ekranu drukarki)</label>
-  <input type="text" id="inHost" placeholder="np. 192.168.1.50" autocomplete="off" inputmode="url">
-  <div class="hint">Zostaw puste, jeśli ta strona jest otwarta z samej drukarki (http://IP-drukarki/status.html). Możesz też dodać port, np. <b>192.168.1.50:7125</b>.</div>
+  <p id="setHostLine">Nie połączono.</p>
+  <button type="button" class="btn cy" id="btnChangePrinter">Zmień drukarkę</button>
   <label class="chk"><input type="checkbox" id="inEco"> Tryb oszczędny (mniej klatek, lżejszy 3D – dla tabletu 24/7)</label>
-  <div class="row"><button class="btn" id="btnCancelSet">Anuluj</button><button class="btn pri" id="btnSaveSet">Zapisz i połącz</button></div>
+  <div class="row"><button class="btn" id="btnCancelSet">Anuluj</button><button class="btn pri" id="btnSaveSet">Zapisz</button></div>
 </dialog>
 <dialog id="dlgConfirm">
   <h3 id="cfTitle">Rozpocząć druk?</h3>
@@ -672,22 +774,109 @@ function bsLess(arr, n, v) { let lo = 0, hi = n; while (lo < hi) { const m = (lo
 let toastT = 0;
 function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 3500); }
 
+function isFileOrigin() { return location.protocol === 'file:'; }
+function isPublicPagesHost() {
+  const h = (location.hostname || '').toLowerCase();
+  return /(?:^|\.)github\.io$/.test(h) || /(?:^|\.)githubusercontent\.com$/.test(h) || /(?:^|\.)pages\.dev$/.test(h);
+}
+function isHttpsPage() { return location.protocol === 'https:'; }
+function parseHost(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return { error: 'Wpisz adres IP drukarki.' };
+  s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/\/.*$/, '').replace(/\\+$/, '');
+  if (/\s/.test(s)) return { error: 'Usuń spacje. Przykład: 192.168.1.50' };
+  const m = s.match(/^(\[[0-9a-f:]+\]|[^/:]+)(?::(\d{1,5}))?$/i);
+  if (!m) return { error: 'To nie wygląda na adres IP. Przykład: 192.168.1.50' };
+  const host = m[1], port = m[2];
+  if (port && (+port < 1 || +port > 65535)) return { error: 'Nieprawidłowy port.' };
+  const h = host.replace(/^\[|\]$/g, '');
+  if (/^(\d{1,3}\.){3}\d{1,3}$/.test(h)) {
+    if (h.split('.').some(n => +n > 255)) return { error: 'Nieprawidłowy adres IP.' };
+  } else if (h !== 'localhost' && !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i.test(h)) {
+    return { error: 'To nie wygląda na adres IP. Przykład: 192.168.1.50' };
+  }
+  return { host: port ? host + ':' + port : host };
+}
+function addrSpace(host) {
+  const h = (host || '').split(':')[0].toLowerCase().replace(/^\[|\]$/g, '');
+  if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.localhost')) return 'loopback';
+  if (/^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^169\.254\./.test(h) || h.endsWith('.local') || h.endsWith('.lan')) return 'local';
+  return 'local';
+}
 function hostOrDefault() {
-  if (cfg.host) return cfg.host.trim().replace(/^[a-z]+:\/\//i, '').replace(/\/.*$/, '');
+  if (cfg.host) return parseHost(cfg.host).host || cfg.host.trim();
   if (/^https?:$/.test(location.protocol)) return location.host;
   return '';
 }
 const sameHost = () => !cfg.host && /^https?:$/.test(location.protocol);
-function httpBase() { const h = hostOrDefault(); if (!h) return ''; return (sameHost() && location.protocol === 'https:' ? 'https://' : 'http://') + h; }
-function wsUrl() { return (sameHost() && location.protocol === 'https:' ? 'wss://' : 'ws://') + hostOrDefault() + '/websocket'; }
+function httpBase() {
+  const h = hostOrDefault(); if (!h) return '';
+  return (sameHost() && isHttpsPage() ? 'https://' : 'http://') + h;
+}
+function wsUrl() { return (sameHost() && isHttpsPage() ? 'wss://' : 'ws://') + hostOrDefault() + '/websocket'; }
 function fileUrl(path) { return httpBase() + '/server/files/gcodes/' + encPath(path); }
+function netOpts(extra) {
+  const o = Object.assign({ cache: 'no-store' }, extra || {});
+  if (isHttpsPage() && !sameHost()) {
+    const sp = addrSpace(hostOrDefault());
+    if (sp) o.targetAddressSpace = sp;
+  }
+  return o;
+}
+function openSocket(url) {
+  if (isHttpsPage() && !sameHost()) {
+    const sp = addrSpace(hostOrDefault());
+    if (sp) { try { return new WebSocket(url, { targetAddressSpace: sp }); } catch (e) { /* starsza przeglądarka */ } }
+  }
+  return new WebSocket(url);
+}
 async function getJSON(path, opt) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 9000);
   try {
-    const r = await fetch(httpBase() + path, Object.assign({ cache: 'no-store', signal: ac.signal }, opt || {}));
+    const r = await fetch(httpBase() + path, netOpts(Object.assign({ signal: ac.signal }, opt || {})));
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   } finally { clearTimeout(t); }
+}
+async function probePrinter(host, ms) {
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms || 5000);
+  try {
+    const opts = { cache: 'no-store', signal: ac.signal, mode: 'cors' };
+    if (isHttpsPage()) opts.targetAddressSpace = addrSpace(host);
+    const r = await fetch('http://' + host + '/server/info', opts);
+    if (!r.ok) { const err = new Error('HTTP ' + r.status); err.http = r.status; throw err; }
+    const j = await r.json();
+    const res = j.result || j;
+    if (!res || (res.klippy_state == null && res.moonraker_version == null && res.api_version == null && !res.klippy_connected && j.result === undefined)) {
+      const err = new Error('not-moonraker'); err.notMr = true; throw err;
+    }
+    return res;
+  } finally { clearTimeout(t); }
+}
+async function probeSameOrigin() {
+  if (!/^https?:$/.test(location.protocol)) return false;
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 2500);
+  try {
+    const r = await fetch(location.origin + '/server/info', { cache: 'no-store', signal: ac.signal });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return !!(j && (j.result || j.klippy_state || j.moonraker_version));
+  } catch (e) { return false; } finally { clearTimeout(t); }
+}
+function formatProbeError(e) {
+  const mixed = isHttpsPage()
+    ? ' Ta strona jest na HTTPS, a drukarka działa po http:// – przeglądarka może blokować połączenie (opis niżej).'
+    : '';
+  if (e && e.name === 'AbortError') return 'Drukarka nie odpowiada. Sprawdź IP i czy telefon albo komputer jest w tej samej sieci Wi‑Fi co drukarka.' + mixed;
+  if (e && e.http === 404) return 'Pod tym adresem nie ma Moonrakera (brak /server/info). Sprawdź IP i ewentualnie dodaj port, np. 192.168.1.50:7125.';
+  if (e && e.http) return 'Drukarka odpowiedziała błędem HTTP ' + e.http + '.';
+  if (e && e.notMr) return 'To nie wygląda na interfejs Moonrakera.';
+  const msg = String((e && e.message) || e || '');
+  if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(msg) || e instanceof TypeError) {
+    if (isHttpsPage()) return 'Nie udało się połączyć. Najczęściej to blokada mixed content albo brak CORS w Moonrakerze. Najpewniej otwórz panel z drukarki po http:// — szczegóły niżej.';
+    return 'Nie udało się połączyć. Sprawdź IP, czy drukarka jest włączona i w tej samej sieci Wi‑Fi. Jeśli otwierasz stronę spoza drukarki, w moonraker.conf musi być cors_domains (opis w „GitHub Pages” poniżej).';
+  }
+  return 'Nie udało się połączyć: ' + msg;
 }
 
 // ---------------- frame scheduler (FPS capped) ----------------
@@ -722,7 +911,7 @@ const OBJ = {
 // ---------------- connection (WebSocket JSON-RPC + HTTP fallback) ----------------
 let ws = null, wsOk = false, rpcId = 1, wsRetry = 0, reconnectT = 0, subT = 0, pollTimer = 0;
 const pending = new Map();
-let conn = 'connecting', klippyOk = false, lastMsg = 0;
+let conn = 'connecting', klippyOk = false, lastMsg = 0, wantConnect = false;
 function setConn(c, txt) {
   conn = c;
   const el = $('#conn'); el.className = 'conn ' + ({ ws: 'ok', http: 'ok', klippy: 'warn', connecting: 'warn', offline: 'bad', nohost: 'bad' })[c];
@@ -735,10 +924,10 @@ function connect() {
   wsOk = false;
   const h = hostOrDefault();
   $('#hostLabel').textContent = h ? 'http://' + h : 'brak adresu drukarki';
-  if (!h) { setConn('nohost'); openSettings(); return; }
+  if (!h) { setConn('nohost'); showGate(''); return; }
   if (conn !== 'http') setConn('connecting');
   let sock;
-  try { sock = new WebSocket(wsUrl()); } catch (e) { startPoll(); scheduleReconnect(); return; }
+  try { sock = openSocket(wsUrl()); } catch (e) { startPoll(); scheduleReconnect(); return; }
   ws = sock;
   const to = setTimeout(() => { if (sock.readyState !== 1) try { sock.close(); } catch (e) {} }, 7000);
   sock.onopen = () => { clearTimeout(to); wsOk = true; wsRetry = 0; stopPoll(); setConn('klippy', 'Łączenie z Klipperem…'); subscribe(); loadTempStore(); refreshFiles(); };
@@ -751,7 +940,14 @@ function connect() {
     startPoll(); scheduleReconnect();
   };
 }
-function scheduleReconnect() { wsRetry++; clearTimeout(reconnectT); reconnectT = setTimeout(connect, Math.min(15000, 800 * Math.pow(1.6, wsRetry))); }
+function scheduleReconnect() { if (!wantConnect) return; wsRetry++; clearTimeout(reconnectT); reconnectT = setTimeout(connect, Math.min(15000, 800 * Math.pow(1.6, wsRetry))); }
+function disconnect() {
+  wantConnect = false;
+  clearTimeout(reconnectT); clearTimeout(subT); stopPoll();
+  if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} ws = null; }
+  wsOk = false; klippyOk = false;
+  for (const [, p] of pending) p.reject(new Error('closed')); pending.clear();
+}
 function rpc(method, params) {
   return new Promise((resolve, reject) => {
     if (!ws || ws.readyState !== 1) return reject(new Error('ws'));
@@ -1398,15 +1594,96 @@ let lastActive = false;
 setInterval(() => { const a = isActive(); if (a && !lastActive && mode === 'file') { mode = 'live'; follow = true; G = null; loadingPath = null; v2d.setModel(null); updateUI(); } if (lastActive !== a) renderFilesSoon(); lastActive = a; }, 1000);
 function renderFilesSoon() { if (filesCache.length) renderFiles(); }
 
-// ---------------- settings ----------------
-function openSettings() { $('#inHost').value = cfg.host; $('#inEco').checked = cfg.eco; const d = $('#dlgSettings'); if (!d.open) d.showModal(); }
+// ---------------- connect gate + settings ----------------
+function currentHostLabel() {
+  const h = hostOrDefault();
+  return h ? 'http://' + h : 'brak';
+}
+function updateHttpsHelp() {
+  const on = isHttpsPage();
+  const el = $('#httpsHelp'); if (el) el.hidden = !on;
+  const c = $('#gateCors'); if (c && isPublicPagesHost()) c.open = true;
+}
+function showGate(prefill, err) {
+  updateHttpsHelp();
+  disconnect();
+  setConn('nohost');
+  body.classList.add('gated');
+  const g = $('#gate'); g.hidden = false;
+  if (prefill != null) $('#gateHost').value = prefill;
+  const box = $('#gateErr');
+  if (err) { box.hidden = false; box.textContent = err; } else { box.hidden = true; box.textContent = ''; }
+  setTimeout(() => { try { $('#gateHost').focus(); $('#gateHost').select(); } catch (e) {} }, 50);
+}
+function hideGate() {
+  body.classList.remove('gated');
+  $('#gate').hidden = true;
+  $('#gateErr').hidden = true;
+}
+function resetModel() {
+  G = null; loadingPath = null; try { v2d.setModel(null); } catch (e) {}
+  filesCache = []; filesLoaded = false;
+}
+function startSession(host) {
+  cfg.host = host || '';
+  if (cfg.host) localStorage.setItem(LS_HOST, cfg.host);
+  else if (/^https?:$/.test(location.protocol)) localStorage.setItem(LS_HOST, location.host);
+  wantConnect = true; wsRetry = 0;
+  hideGate(); resetModel();
+  connect(); updateUI();
+}
+async function tryConnectFromForm() {
+  const btn = $('#btnConnect');
+  const parsed = parseHost($('#gateHost').value);
+  const box = $('#gateErr');
+  if (parsed.error) { box.hidden = false; box.textContent = parsed.error; $('#gateHost').focus(); return; }
+  btn.classList.add('busy'); btn.textContent = 'Łączenie…';
+  box.hidden = true; box.textContent = '';
+  try {
+    await probePrinter(parsed.host);
+    startSession(parsed.host);
+  } catch (e) {
+    box.hidden = false; box.textContent = formatProbeError(e);
+  } finally {
+    btn.classList.remove('busy'); btn.textContent = 'Połącz';
+  }
+}
+$('#gateForm').addEventListener('submit', e => { e.preventDefault(); tryConnectFromForm(); });
+
+function openSettings() {
+  $('#inEco').checked = cfg.eco;
+  const h = hostOrDefault();
+  $('#setHostLine').innerHTML = h
+    ? (sameHost() ? 'Strona jest otwarta z drukarki: <b>' + esc(currentHostLabel()) + '</b>.' : 'Połączono z <b>' + esc(currentHostLabel()) + '</b>.')
+    : 'Nie połączono z drukarką.';
+  const d = $('#dlgSettings'); if (!d.open) d.showModal();
+}
 $('#btnSettings').addEventListener('click', openSettings);
 $('#btnCancelSet').addEventListener('click', () => $('#dlgSettings').close());
 $('#btnSaveSet').addEventListener('click', () => {
-  cfg.host = $('#inHost').value.trim(); cfg.eco = $('#inEco').checked;
-  localStorage.setItem(LS_HOST, cfg.host); localStorage.setItem(LS_ECO, cfg.eco ? '1' : '0'); applyClasses();
-  $('#dlgSettings').close(); G = null; loadingPath = null; v2d.setModel(null); filesCache = []; filesLoaded = false; stopPoll(); connect();
+  cfg.eco = $('#inEco').checked;
+  localStorage.setItem(LS_ECO, cfg.eco ? '1' : '0'); applyClasses();
+  $('#dlgSettings').close();
 });
+$('#btnChangePrinter').addEventListener('click', () => {
+  $('#dlgSettings').close();
+  showGate(cfg.host || hostOrDefault() || '');
+});
+
+async function boot() {
+  updateHttpsHelp();
+  const qHost = new URLSearchParams(location.search).get('host');
+  if (!isFileOrigin() && !isPublicPagesHost()) {
+    if (await probeSameOrigin()) { startSession(''); return; }
+  }
+  const saved = (qHost != null && qHost !== '' ? qHost : cfg.host) || '';
+  const parsed = saved ? parseHost(saved) : null;
+  if (parsed && parsed.host) {
+    try { await probePrinter(parsed.host); startSession(parsed.host); return; }
+    catch (e) { showGate(parsed.host, formatProbeError(e)); return; }
+  }
+  showGate(saved);
+}
 
 // ---------------- confetti ----------------
 let conf = null;
@@ -1427,8 +1704,8 @@ addTask(dt => {
 // ---------------- start ----------------
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { v3d.dirty = true; drawChart(); } });
 window.addEventListener('resize', () => drawChart());
-window.__dbg = { S, get G() { return G; }, get conn() { return conn; }, confetti, previewFile };
-connect();
+window.__dbg = { S, get G() { return G; }, get conn() { return conn; }, confetti, previewFile, parseHost, showGate, probePrinter };
+boot();
 updateUI();
 })();
 </script>
