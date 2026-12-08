@@ -1,11 +1,14 @@
 # Neptune Status
 
-Animowany panel statusu druku dla **Elegoo Neptune 4 Plus** (Klipper + Moonraker).
+Panel statusu druku dla **Elegoo Neptune 4 Plus** (Klipper + Moonraker). Wersja 2.0: jasny motyw „mata do cięcia”, grafiki tematyczne SVG (szpula, dysza, stół, łódka-Benchy, zębatki), opcje i **tryb demo**.
 
-- animowany pasek postępu, pozostały czas, warstwa X/Y, godzina zakończenia
-- temperatury dyszy i stołu z wykresem
-- podgląd aktualnej warstwy na żywo z G-code + obracający się model 3D
-- gdy drukarka stoi: lista plików z pamięci drukarki (podgląd, pobranie, druk)
+- postęp, pozostały czas, warstwa X/Y, godzina zakończenia, filament, wysokość Z
+- temperatury dyszy i stołu (zegary + wykres), wentylator
+- podgląd warstwy 2D: suwak warstw, duch poprzednich, kolory wg rodzaju ścieżki z legendą, ruchy jałowe, zoom/przesuwanie, śledzenie dyszy, pełny ekran
+- model 3D: obrót i prędkość, pełny/szkielet/punkty, kolor wg wysokości lub rodzaju, wydrukowane vs reszta, widoki (góra/przód/bok/iso), pełny ekran
+- ustawienia (zębatka, zapamiętywane): motyw jasny/ciemny/OLED, kolor akcentu, rozmiar interfejsu, animacje, °C/°F, mm/cale, zegar 12/24 h, wybór kart, blokada wygaszania ekranu, dźwięk i powiadomienie po zakończeniu, zmiana IP
+- **Tryb demo** („Przeglądaj bez drukarki”): symulowany druk z wbudowanym G-code, temperaturami i listą plików, wszystkie opcje działają. Gdy połączenie z drukarką się nie uda, panel otwiera się w trybie demo z paskiem „Brak połączenia” i przyciskami Ponów / Zmień IP.
+- gdy drukarka stoi: lista plików z jej pamięci (podgląd, pobranie, druk)
 
 Adres IP wpisuje się **na stronie**, dopiero wtedy następuje połączenie. Przy kolejnych wizytach panel łączy się sam. Drukarkę można zmienić w ustawieniach (zębatka → **Zmień drukarkę**).
 
