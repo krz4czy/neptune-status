@@ -319,6 +319,22 @@ body[data-theme=dark] .gate-err,body[data-theme=oled] .gate-err{background:rgba(
 .eco .deco,.eco .gearhead,.eco .foot-fil,.eco .foot-gear{animation:none}.eco .bar-fill::after{animation-duration:3s}
 .rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* pionowa legenda wysokości warstw (lewa strona, żeby nie zasłaniać przycisków zoom) */
+.zleg{position:absolute;left:8px;top:50%;transform:translateY(-50%);height:min(64%,320px);display:flex;flex-direction:row;align-items:stretch;gap:6px;pointer-events:none;z-index:3;padding:7px 8px 7px 6px;border-radius:10px;background:var(--ov);box-shadow:0 1px 5px rgba(0,0,0,.14);font-size:11px;color:var(--ovtxt);font-variant-numeric:tabular-nums}
+.zleg[hidden]{display:none}
+.zleg .zbar{position:relative;width:13px;border-radius:7px;border:1px solid rgba(0,0,0,.18);background:linear-gradient(to top,#1d4ed8 0%,#06b6d4 25%,#22c55e 50%,#eab308 75%,#f97316 100%)}
+.zleg .zt{position:relative;width:60px}
+.zleg .tk{position:absolute;left:0;transform:translateY(50%);text-align:left;line-height:1.05;white-space:nowrap}
+.zleg .tk b{display:block;font-weight:700}
+.zleg .tk small{display:block;font-size:10px;opacity:.8;font-weight:500}
+.zleg .tk::before{content:"";position:absolute;left:-7px;top:50%;width:5px;border-top:1.5px solid currentColor;opacity:.55}
+.zleg .mk{position:absolute;left:-3px;right:-3px;height:0;border-top:2.5px solid var(--ovtxt);box-shadow:0 0 0 1.5px var(--ov)}
+.zleg .mk::after{content:"";position:absolute;left:-9px;top:-6px;border:5px solid transparent;border-left:7px solid var(--ovtxt)}
+@media (max-width:480px){.zleg{left:5px;padding:6px 6px 6px 5px;gap:4px}.zleg .zt{width:50px}.zleg .zbar{width:11px}}
+.card.fs .zleg{height:min(72%,520px)}
+.legend3d[hidden]{display:none}
+.zleg .zbar{position:relative}
 </style>
 </head>
 <body class="st-offline" data-theme="light" data-accent="orange">
@@ -531,6 +547,7 @@ cors_domains:
     <div class="cbox" id="box2d"><canvas id="c2d"></canvas>
       <div class="overlay-tl" id="layerBadge">—</div><div class="overlay-tr" id="typeBadge" style="display:none"></div>
       <div class="legend2d" id="legend2d" hidden></div>
+      <div class="zleg" id="zleg2d" hidden aria-hidden="true"></div>
       <div class="zoombtns"><button class="zb" id="zIn" aria-label="Przybliż"><svg class="ic"><use href="#i-plus"/></svg></button><button class="zb" id="zOut" aria-label="Oddal"><svg class="ic"><use href="#i-minus"/></svg></button><button class="zb" id="zReset" aria-label="Wyśrodkuj widok"><svg class="ic"><use href="#i-home"/></svg></button></div>
       <div class="loader" id="loader2d"><div class="lw"><div class="lnoz"><div class="l l1"></div><div class="l l2"></div><div class="n"></div></div><div id="loaderText">Wczytywanie G-code…</div><div class="lbar"><i id="loaderBar"></i></div></div></div>
     </div>
@@ -547,6 +564,7 @@ cors_domains:
   <section class="card v3d" id="card3d">
     <h2><svg class="ic"><use href="#i-cube"/></svg>Gotowy przedmiot<span class="sp"></span><span class="tag" id="v3dTag">3D</span><button class="icon-btn sm" id="fs3d" aria-label="Pełny ekran" title="Pełny ekran"><svg class="ic"><use href="#i-fs"/></svg></button></h2>
     <div class="cbox" id="box3d">
+      <div class="zleg" id="zleg3d" hidden aria-hidden="true"></div>
       <div class="legend3d" id="legend3d"><span>dół</span><i></i><span>góra</span></div>
       <div class="overlay-tr" id="dimBadge" style="display:none"></div>
       <div class="loader" id="loader3d"><div class="lw"><div class="lnoz"><div class="l l1"></div><div class="l l2"></div><div class="n"></div></div><div>Budowanie modelu 3D…</div></div></div>
@@ -1291,6 +1309,49 @@ function m73At(fp) {
   return { R: G.mR[i] + (G.mR[i + 1] - G.mR[i]) * f, P: G.mP[i] + (G.mP[i + 1] - G.mP[i]) * f };
 }
 
+// ---------------- kolory warstw wg wysokości + pionowa legenda ----------------
+const ZSTOPS = [[0.11, 0.31, 0.85], [0.02, 0.71, 0.83], [0.13, 0.77, 0.37], [0.92, 0.70, 0.03], [0.98, 0.45, 0.09]];
+function zLayerRGB(t) {
+  t = clamp(t, 0, 1) * (ZSTOPS.length - 1); const i = Math.min(ZSTOPS.length - 2, Math.floor(t)), u = t - i, A = ZSTOPS[i], B = ZSTOPS[i + 1];
+  let r = A[0] + (B[0] - A[0]) * u, g = A[1] + (B[1] - A[1]) * u, b = A[2] + (B[2] - A[2]) * u;
+  if (opts.theme !== 'light') { r = r * .82 + .18; g = g * .82 + .18; b = b * .82 + .18; }
+  return [r, g, b];
+}
+const rgbCss = c => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
+function layerZs(G) {
+  const n = G.layerN, out = new Float64Array(n); let last = NaN;
+  for (let l = 0; l < n; l++) { let z = G.layerZ[l]; if (!isFinite(z)) z = isFinite(last) ? last : NaN; out[l] = z; last = z; }
+  for (let l = n - 1; l >= 0; l--) if (!isFinite(out[l])) out[l] = l + 1 < n && isFinite(out[l + 1]) ? out[l + 1] : 0;
+  return out;
+}
+function layerFrac(G, l) {
+  if (!G._lzs) G._lzs = layerZs(G);
+  const z = G._lzs, z0 = z[0], z1 = z[z.length - 1];
+  if (z1 - z0 > 1e-3) return clamp((z[clamp(l, 0, z.length - 1)] - z0) / (z1 - z0), 0, 1);
+  return G.layerN > 1 ? clamp(l / (G.layerN - 1), 0, 1) : 1;
+}
+function layerColCss(G, l) { return rgbCss(zLayerRGB(layerFrac(G, l))); }
+const zlegState = {};
+function zlegBuild(id, G) {
+  const el = $('#' + id); if (!el) return;
+  if (!G || !G.layerN) { el.hidden = true; return; }
+  const n = G.layerN, zs = G._lzs || (G._lzs = layerZs(G));
+  const key = n + '|' + zs[0] + '|' + zs[n - 1] + '|' + opts.inch + '|' + opts.theme;
+  el.hidden = false;
+  if (zlegState[id] && zlegState[id].key === key) return;
+  const k = n <= 3 ? n : n <= 12 ? 3 : n <= 40 ? 4 : 5;
+  const idx = []; for (let j = 0; j < k; j++) idx.push(k === 1 ? 0 : Math.round(j * (n - 1) / (k - 1)));
+  const zf = v => opts.inch ? (v / 25.4).toFixed(2).replace('.', ',') + ' in' : v.toFixed(1).replace('.', ',') + ' mm';
+  el.innerHTML = '<div class="zbar"><div class="mk"></div></div><div class="zt">' +
+    [...new Set(idx)].map(l => `<div class="tk" style="bottom:${(layerFrac(G, l) * 100).toFixed(2)}%"><b>W ${l + 1}</b><small>${zf(zs[l])}</small></div>`).join('') + '</div>';
+  zlegState[id] = { key, cur: -2 };
+}
+function zlegMark(id, G, l) {
+  const el = $('#' + id); if (!el || el.hidden || !G) return;
+  const st = zlegState[id] || (zlegState[id] = {}); if (st.cur === l) return; st.cur = l;
+  const mk = el.querySelector('.mk'); if (mk) mk.style.bottom = (layerFrac(G, clamp(l, 0, G.layerN - 1)) * 100).toFixed(2) + '%';
+}
+
 // ---------------- 2D layer view ----------------
 function typeColor(nm) {
   nm = nm || '';
@@ -1407,18 +1468,27 @@ class View2D {
     if (!G || L < 0) return;
     const a = G.layerSeg[L], b = G.layerEnd(L), o = opts.v2;
     c.lineCap = 'round'; c.lineJoin = 'round';
-    if (L > 0 && o.ghost === 'prev') {
-      c.globalAlpha = .26; c.strokeStyle = P.prev; c.lineWidth = this.lw; this.pathRange(c, G.layerSeg[L - 1], a, true, -1); c.stroke(); c.globalAlpha = 1;
-    } else if (L > 0 && o.ghost === 'all') {
+    const zc = o.color === 'layers';
+    if (L > 0 && o.ghost === 'prev' && !zc) {
+      c.globalAlpha = zc ? .5 : .26; c.strokeStyle = zc ? layerColCss(G, L - 1) : P.prev; c.lineWidth = this.lw; this.pathRange(c, G.layerSeg[L - 1], a, true, -1); c.stroke(); c.globalAlpha = 1;
+    } else if (L > 0 && (o.ghost === 'all' || zc)) {
       const first = G.layerSeg[0], total = a - first, step = total > 300000 ? Math.ceil(total / 300000) : 1;
-      c.globalAlpha = .16; c.strokeStyle = P.prev; c.lineWidth = Math.max(1, this.lw * .8);
-      for (let l = 0; l < L; l += step) { this.pathRange(c, G.layerSeg[l], G.layerEnd(l), true, -1); c.stroke(); }
+      c.lineWidth = Math.max(1, this.lw * .8);
+      if (zc) {
+        c.globalAlpha = .55;
+        for (let l = 0; l < L; l += step) { c.strokeStyle = layerColCss(G, l); this.pathRange(c, G.layerSeg[l], Math.min(a, G.layerSeg[Math.min(L, l + step)]), true, -1); c.stroke(); }
+      } else {
+        c.globalAlpha = .16; c.strokeStyle = P.prev;
+        for (let l = 0; l < L; l += step) { this.pathRange(c, G.layerSeg[l], G.layerEnd(l), true, -1); c.stroke(); }
+      }
       c.globalAlpha = 1;
     }
     if (o.color === 'type') {
       c.globalAlpha = .38; c.lineWidth = this.lw;
       for (const t of this.typesPresent()) { c.strokeStyle = typeColor(G.types[t]); this.pathRange(c, a, b, true, t); c.stroke(); }
       c.globalAlpha = 1;
+    } else if (zc) {
+      c.globalAlpha = .3; c.lineWidth = this.lw; c.strokeStyle = layerColCss(G, L); this.pathRange(c, a, b, true, -1); c.stroke(); c.globalAlpha = 1;
     } else { c.strokeStyle = P.rest; c.lineWidth = this.lw; this.pathRange(c, a, b, true, -1); c.stroke(); }
     if (o.travel) { c.strokeStyle = P.trav; c.lineWidth = Math.max(1, this.dpr * .8); this.pathRange(c, a, b, false, -1); c.stroke(); }
   }
@@ -1432,6 +1502,7 @@ class View2D {
     if (n === this.doneDrawn) return;
     c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = this.lw;
     if (o.color === 'type') { for (const t of this.typesPresent()) { c.strokeStyle = typeColor(G.types[t]); this.pathRange(c, this.doneDrawn, n, true, t); c.stroke(); } }
+    else if (o.color === 'layers') { c.strokeStyle = layerColCss(G, L); this.pathRange(c, this.doneDrawn, n, true, -1); c.stroke(); }
     else { c.strokeStyle = P.done; this.pathRange(c, this.doneDrawn, n, true, -1); c.stroke(); }
     if (o.travel) { c.strokeStyle = P.doneTravel; c.lineWidth = Math.max(1, this.dpr * .7); this.pathRange(c, this.doneDrawn, n, false, -1); c.stroke(); }
     this.doneDrawn = n;
@@ -1540,6 +1611,7 @@ class View3D {
         const o = k * 6 + e * 3; let c;
         if (mode === 'type') c = tcol[ty] || [0.5, 0.5, 0.5];
         else if (mode === 'single') c = single;
+        else if (mode === 'layers') c = zLayerRGB((P[o + 1] - b.minZ) / zr);
         else c = heightRGB((P[o + 1] - b.minZ) / zr);
         const m = mode === 'type' ? 1 : sh;
         out[o] = c[0] * m; out[o + 1] = c[1] * m; out[o + 2] = c[2] * m;
@@ -1578,7 +1650,7 @@ class View3D {
       }
     } else if (this.selStyle) { this.geom.setIndex(null); this.sel = null; this.selStyle = null; }
     this.solid.visible = o.style !== 'points'; this.pts.visible = o.style === 'points';
-    this.ghostMat.opacity = (o.ghost || 0) * (light ? 1.9 : 1);
+    this.ghostMat.opacity = o.color === 'layers' ? Math.max(o.ghost || 0, 0.42) * (light ? 1.6 : 1.3) : (o.ghost || 0) * (light ? 1.9 : 1);
     if (this.gridObj) { this.turn.remove(this.gridObj); this.gridObj.geometry.dispose(); this.gridObj = null; }
     const size = this.gridSize;
     const grid = new THREE.GridHelper(size, Math.round(size / 10), light ? 0x0b9fc0 : 0x2bb5d8, light ? 0xa9bfcb : 0x1f3442);
@@ -1597,7 +1669,7 @@ class View3D {
     if (this.reveal < 1) { const e = 1 - Math.pow(1 - this.reveal, 3); const lim = Math.floor(this.n3 * e); if (this.printed < 0 || !o.progress || lim < n) { n = lim; z = this.G.bbox.maxZ * e; } }
     const cnt = this.sel ? this.sel.pref[Math.min(n, this.n3)] : n;
     this.solid.geometry.setDrawRange(0, cnt * 2);
-    this.ghost.visible = (o.ghost || 0) > 0 && n < this.n3 && o.style !== 'points';
+    this.ghost.visible = ((o.ghost || 0) > 0 || o.color === 'layers') && n < this.n3 && o.style !== 'points';
     this.plane.visible = z >= 0 && n < this.n3; if (this.plane.visible) this.plane.position.y = z;
     this.turn.rotation.y = this.yaw;
     const dist = this.radius / Math.sin(this.cam.fov * Math.PI / 360) * 1.02 * (this.zoom || 1);
@@ -1609,6 +1681,10 @@ class View3D {
 const v3d = new View3D($('#box3d'));
 function legend3dUpdate() {
   const el = $('#legend3d'); if (!el) return;
+  const z3 = $('#zleg3d');
+  if (z3) { if (typeof G !== 'undefined' && G && opts.v3.color === 'layers') zlegBuild('zleg3d', G); else z3.hidden = true; }
+  if (opts.v3.color === 'layers') { el.hidden = true; return; }
+  el.hidden = false;
   if (opts.v3.color === 'height') { el.innerHTML = '<span>dół</span><i></i><span>góra</span>'; el.style.setProperty('--legendgrad', opts.theme === 'light' ? 'linear-gradient(90deg,#0b8db8,#7c4dff,#f2620f)' : 'linear-gradient(90deg,#2cc8ea,#9e6bff,#ff7a1a)'); }
   else if (opts.v3.color === 'single') { el.innerHTML = '<span>kolor filamentu</span>'; }
   else if (typeof G !== 'undefined' && G) { el.innerHTML = G.types.map((t, i) => i === G.customType || t === '?' ? '' : `<span style="display:inline-flex;align-items:center;gap:3px"><i style="width:8px;height:8px;border-radius:50%;background:${typeColor(t)}"></i>${esc(typeName(t))}</span>`).join(''); }
@@ -1656,6 +1732,8 @@ addTask((dt, ts) => {
     if (+sl.value !== L + 1) sl.value = L + 1;
   }
   v2d.render(L, d, noz, ts, dt);
+  if (opts.v2.color === 'layers') zlegMark('zleg2d', G, L);
+  if (opts.v3.color === 'layers') zlegMark('zleg3d', G, L);
   const lb = `Warstwa ${L + 1} / ${G.layerN}  ·  Z ${G.layerZ[L] != null ? G.layerZ[L].toFixed(2).replace('.', ',') : '—'} mm`;
   if (lb !== v2d._lb) { v2d._lb = lb; $('#layerBadge').textContent = lb; }
   if (noz) { const ci = clamp(Math.floor(d), 0, G.segN - 1); const tn = G.types[G.flags[ci] >> 1] || ''; const tb = $('#typeBadge'); if (tb._t !== tn) { tb._t = tn; tb.textContent = typeName(tn); tb.style.display = tn && tn !== '?' ? '' : 'none'; } }
@@ -2277,14 +2355,14 @@ $('#dlgSettings').addEventListener('click', e => { if (e.target === e.currentTar
 function buildPreviewOpts() {
   $('#opts2dBody').innerHTML =
     rowH('Poprzednie warstwy', segH('v2.ghost', 's', [['none', 'Brak'], ['prev', 'Poprzednia'], ['all', 'Wszystkie (duch)']])) +
-    rowH('Kolory', segH('v2.color', 's', [['mono', 'Jednolity'], ['type', 'Wg rodzaju ścieżki']])) +
+    rowH('Kolory', segH('v2.color', 's', [['mono', 'Jednolity'], ['type', 'Wg rodzaju ścieżki'], ['layers', 'Warstwy (wysokość)']])) +
     `<div class="orow">${tglH('v2.travel', 'Ruchy jałowe (travel)')}${tglH('v2.follow', 'Śledź dyszę przy zbliżeniu')}</div>` +
     '<div class="hint">Zoom: kółko myszy, szczypanie albo przyciski + / −. Przeciągnij, aby przesunąć. Dwuklik = zerowanie widoku. Kliknij pozycję w legendzie, aby ukryć dany rodzaj.</div>';
   $('#opts3dBody').innerHTML =
     rowH('Widok kamery', '<div class="seg" id="camSeg"><button type="button" data-cam="iso">Iso</button><button type="button" data-cam="top">Góra</button><button type="button" data-cam="front">Przód</button><button type="button" data-cam="side">Bok</button><button type="button" data-cam="reset">Reset</button></div>') +
     `<div class="orow">${tglH('v3.rotate', 'Obrót')}${segH('v3.speed', 'n', [[0.4, 'Wolno'], [1, 'Normalnie'], [2.2, 'Szybko']])}</div>` +
     rowH('Styl', segH('v3.style', 's', [['full', 'Pełny'], ['walls', 'Szkielet'], ['points', 'Punkty']])) +
-    rowH('Kolor', segH('v3.color', 's', [['height', 'Wg wysokości'], ['type', 'Wg rodzaju'], ['single', 'Jeden kolor']])) +
+    rowH('Kolor', segH('v3.color', 's', [['height', 'Wg wysokości'], ['layers', 'Warstwy (wysokość)'], ['type', 'Wg rodzaju'], ['single', 'Jeden kolor']])) +
     `<div class="orow">${tglH('v3.progress', 'Pokaż wydrukowane vs reszta')}${tglH('v3.grid', 'Siatka stołu')}</div>` +
     rowH('Duch niewydrukowanej części', segH('v3.ghost', 'n', [[0, 'Brak'], [0.11, 'Słaby'], [0.28, 'Mocny']])) +
     '<div class="hint">Przeciągnij, aby obrócić, kółko = zoom, dwuklik = reset kamery.</div>';
@@ -2295,6 +2373,8 @@ buildPreviewOpts();
 if (innerWidth >= 760) { $('#opts2d').open = true; $('#opts3d').open = true; }
 function legend2dUpdate() {
   const lg = $('#legend2d'); if (!lg) return;
+  const zl = $('#zleg2d');
+  if (zl) { if (G && opts.v2.color === 'layers') zlegBuild('zleg2d', G); else zl.hidden = true; }
   if (!G || opts.v2.color !== 'type') { lg.hidden = true; v2d.hid = null; return; }
   const types = v2d.typesPresent().filter(t => G.types[t] !== '?');
   lg.hidden = false;
